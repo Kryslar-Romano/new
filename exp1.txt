@@ -1,0 +1,53 @@
+Aim
+
+To design and develop a serverless application using Amazon S3 and AWS Step Functions to orchestrate multiple serverless functions.
+
+Write-up (Steps followed)
+
+Requirements: AWS account, Amazon S3, AWS Lambda, AWS Step Functions, Amazon CloudWatch.
+
+Part A: S3 triggers a Lambda function
+
+Sign in to the AWS Management Console and select the Asia Pacific (Mumbai) region.
+Open S3 → click Create bucket → enter the bucket name stepfn-demo-<usn> → keep the default settings → click Create bucket.
+Open Lambda → click Create function → choose Author from scratch.
+Function name: S3Function, Runtime: Python 3.12, Role: LabRole (or create a new role with basic Lambda permissions) → click Create function.
+In the code editor, replace the code with the following and click Deploy:
+python
+def lambda_handler(event, context):
+    print("File uploaded to S3!")
+    return "S3 event received"
+Click Add trigger → select S3 → choose the bucket → Event type: All object create events → tick the acknowledgement → click Add.
+Open the S3 bucket → click Upload → add a sample.txt file → click Upload.
+Open CloudWatch → Log groups → /aws/lambda/S3Function → open the latest log stream and observe the message.
+
+Part B: Step Functions orchestrates multiple Lambda functions
+
+Create two more Lambda functions in the same way (Python 3.12, LabRole), and click Deploy after typing the code.
+
+Function1:
+
+python
+def lambda_handler(event, context):
+    return "Hello from Lambda 1"
+
+Function2:
+
+python
+def lambda_handler(event, context):
+    return "Hello from Lambda 2 - Workflow Completed"
+Open AWS Step Functions → click Create state machine → choose Blank.
+In the designer, drag an AWS Lambda Invoke block twice and connect them in order.
+Select the first block and choose Function1. Select the second block and choose Function2.
+Click Next → name: MyWorkflow → type: Standard → role: LabRole → click Create state machine.
+Click Start execution → Start execution.
+Observe the execution graph. Both states turn green, which means they succeeded.
+Open the last state and view its Output.
+Output
+S3 bucket showing the uploaded sample.txt. 📸
+CloudWatch log showing: File uploaded to S3! 📸
+Step Functions graph with the Function1 → Function2 states green (Succeeded). 📸
+Final execution output: "Hello from Lambda 2 - Workflow Completed" 📸
+Result
+
+A serverless application was designed and developed. An upload to Amazon S3 triggered an AWS Lambda function, and AWS Step Functions orchestrated multiple Lambda functions in sequence, producing the final output successfully.
